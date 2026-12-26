@@ -6,7 +6,7 @@ import { cut, lengthOf, readSound } from "./media.js";
 import { makeQuran } from "./quran.js";
 import { recall, remember } from "./store.js";
 import { clock, forPrompt, toSentences } from "./transcript.js";
-import { embedUrl, hearVideo, videoId, videoLength } from "./youtube.js";
+import { embedUrl, hearVideo, readPasted, videoId, videoLength } from "./youtube.js";
 
 const MIN_WORDS = 50;
 const RESULT = 2; // goes up when results gain something that saved ones lack
@@ -52,7 +52,7 @@ $("link").addEventListener("input", () => {
 });
 function describeSource() {
   const link = Boolean($("link").value.trim());
-  $("gemini-row").hidden = !link;
+  $("link-row").hidden = !link;
   $("quality-label").hidden = $("quality-note").hidden = link;
   $("start").disabled = !link && !file;
 }
@@ -114,9 +114,10 @@ async function work({ chooseAgain = false } = {}) {
   const video = link ? videoId(link) : null;
   if (link && !video) return fail("That does not look like a link to one YouTube video. Check it and try again.");
   if (!video && !file) return;
-  if (video && !$("gemini").value.trim()) {
-    $("gemini").focus();
-    return fail("Add a Gemini API key first. Gemini listens to the YouTube video.");
+  const pasted = video ? $("pasted").value.trim() : "";
+  if (video && !pasted && !$("gemini").value.trim()) {
+    $("pasted").focus();
+    return fail("Paste the transcript from YouTube first, or add a Gemini key.");
   }
   if (!$("key").value.trim()) {
     $("key").focus();
@@ -128,7 +129,7 @@ async function work({ chooseAgain = false } = {}) {
   const source = video ? { video, name: `YouTube ${video}` } : { file, name: file.name };
   const languages = $("languages").value.split(",");
   const quality = $("quality").value;
-  const key = (video ? ["youtube", video, languages] : [file.name, file.size, file.lastModified, languages, quality]).join("|");
+  const key = (video ? ["youtube", video, languages, pasted] : [file.name, file.size, file.lastModified, languages, quality]).join("|");
   show("working");
   lock(true);
   const awake = await navigator.wakeLock?.request("screen").catch(() => null);
@@ -136,7 +137,8 @@ async function work({ chooseAgain = false } = {}) {
     const saved = (await recall(key)) ?? {};
     let { words, warning = null, result } = saved;
     if (!words) {
-      if (video) ({ words, warning } = await hearLink(video, languages, signal));
+      if (pasted) words = await readTranscript(video, pasted, languages);
+      else if (video) ({ words, warning } = await hearLink(video, languages, signal));
       else words = await hearFile(file, { key, languages, quality, saved, signal });
       signal.throwIfAborted();
       if (words.length >= MIN_WORDS) await remember(key, { words, warning });
@@ -146,7 +148,8 @@ async function work({ chooseAgain = false } = {}) {
         `Only ${words.length} spoken words were found, which is too few to clip. No clips were suggested.`,
       );
     }
-    const sentences = toSentences(words);
+    // YouTube's own transcripts often have no punctuation, so give Claude more places to cut.
+    const sentences = toSentences(words, pasted && isUnpunctuated(words) ? 15 : undefined);
     if (result?.version !== RESULT || chooseAgain) {
       stage("Claude is choosing clips", null, "This usually takes a minute or two.");
       const answer = await askClaude(sentences, $("key").value.trim(), signal);
@@ -186,6 +189,22 @@ async function hearFile(chosen, { key, languages, quality, saved, signal }) {
     signal,
   });
 }
+
+async function readTranscript(id, pasted, languages) {
+  stage("Reading the transcript", null);
+  const words = readPasted(pasted, languages);
+  if (!words.length) {
+    throw new Error("No times were found in the transcript. Copy the lines with their times, such as 0:05.");
+  }
+  const duration = await videoLength(id);
+  if (duration && words.at(-1).start > duration + 5) {
+    throw new Error("This transcript is longer than the video. Check that both are from the same video.");
+  }
+  return words;
+}
+
+const isUnpunctuated = (words) =>
+  words.filter((word) => /[.!?؟]$/.test(word.text)).length < words.length / 40;
 
 async function hearLink(id, languages, signal) {
   const title = "Gemini is listening to the video";
@@ -251,7 +270,7 @@ function show(section) {
 }
 
 function lock(on) {
-  for (const id of ["file", "link", "languages", "quality", "key", "gemini"]) $(id).disabled = on;
+  for (const id of ["file", "link", "languages", "quality", "key", "gemini", "pasted"]) $(id).disabled = on;
   $("start").disabled = on || !(file || $("link").value.trim());
 }
 

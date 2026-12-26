@@ -91,6 +91,44 @@ const seconds = (time) => time.split(":").reduce((total, part) => total * 60 + N
 const guess = (text, languages) =>
   /[\u0600-\u06ff]/.test(text) && languages.includes("ar") ? "ar" : languages[0];
 
+/**
+ * Timed words from the text copied out of YouTube's "Show transcript" panel: a time, then the words
+ * said from that time, on the same line or the next.
+ */
+export function readPasted(text, languages) {
+  const lines = [];
+  for (const row of text.split("\n")) {
+    const [, time, after] = row.trim().match(/^((?:\d+:)?\d{1,2}:\d\d)(.*)$/) ?? [];
+    if (time) lines.push({ start: seconds(time), text: "" });
+    const line = lines.at(-1);
+    if (!line) continue; // headings above the first time
+    line.text += ` ${withoutSpokenTime(time ? after.trim() : row.trim(), line.start)}`;
+  }
+  const spoken = [];
+  for (const { start, text } of lines) {
+    const words = text.replace(/\[[^\]]*\]|>>/g, " ").trim(); // [Music] and speaker marks
+    if (words && start >= (spoken.at(-1)?.start ?? 0)) spoken.push({ start, text: words });
+  }
+  return toTimedWords(
+    spoken.map(({ start, text }, i) => {
+      const longest = start + Math.max(2, text.split(/\s+/).length * 0.8);
+      const next = spoken[i + 1]?.start ?? start + 5; // the last line has no time after it
+      const end = Math.max(start + 0.5, Math.min(longest, next));
+      return { start, end, text, language: guess(text, languages) };
+    }),
+  );
+}
+
+/** YouTube also copies each time in words for screen readers, such as "1 minute, 5 seconds". */
+function withoutSpokenTime(text, start) {
+  const [label] = text.match(/^(?:\d+ (?:hour|minute|second)s?(?:, )?)+/) ?? [];
+  if (!label) return text;
+  const size = { hour: 3600, minute: 60, second: 1 };
+  const parts = [...label.matchAll(/(\d+) (hour|minute|second)/g)];
+  const total = parts.reduce((sum, [, count, unit]) => sum + count * size[unit], 0);
+  return total === start ? text.slice(label.length) : text;
+}
+
 /** Spreads each line's words over its time, longer words taking longer. */
 export function toTimedWords(lines) {
   return lines.flatMap(({ start, end, language, text }) => {

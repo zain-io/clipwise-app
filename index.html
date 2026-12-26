@@ -51,11 +51,18 @@
       <button id="start" type="submit" disabled>Find clips</button>
     </div>
     <p id="quality-note" class="quiet"></p>
-    <div class="row key" id="gemini-row" hidden>
-      <label for="gemini">Gemini API key
-        <input type="password" id="gemini" autocomplete="off" spellcheck="false">
+    <div id="link-row" hidden>
+      <label for="pasted" class="field">Transcript from YouTube
+        <textarea id="pasted" rows="5" spellcheck="false" placeholder="0:00&#10;Welcome everyone…"></textarea>
       </label>
-      <p class="quiet">Google's Gemini listens to the link, so the video must be public. Get a free key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a>. It goes only to Google.</p>
+      <p class="quiet">On a computer, open the video on YouTube. Under it, click "...more", then "Show transcript". Select all the lines with their times, copy them and paste them here.</p>
+      <details>
+        <summary>Or let Gemini listen instead</summary>
+        <label for="gemini" class="field">Gemini API key
+          <input type="password" id="gemini" autocomplete="off" spellcheck="false">
+        </label>
+        <p class="quiet">Better for lectures with Arabic, which YouTube's transcript often misses. The video must be public. Get a free key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a>. It goes only to Google.</p>
+      </details>
     </div>
     <div class="row key">
       <label for="key">Claude API key
@@ -98,7 +105,7 @@
 </main>
 
 <footer><div class="wrap">
-  <p>A file you choose stays on this device. The transcript goes to Claude, and a YouTube link goes to Google, using your own keys. Quran text from the <a href="https://tanzil.net">Tanzil Project</a>. English meanings are The Clear Quran by Dr. Mustafa Khattab, shown by <a href="https://quran.com">Quran.com</a>. Clips and references are suggestions, so check them before you post.</p>
+  <p>A file you choose stays on this device. The transcript goes to Claude, using your own key. If you choose Gemini, the YouTube link goes to Google. Quran text from the <a href="https://tanzil.net">Tanzil Project</a>. English meanings are The Clear Quran by Dr. Mustafa Khattab, shown by <a href="https://quran.com">Quran.com</a>. Clips and references are suggestions, so check them before you post.</p>
 </div></footer>
 <script type="module" src="app.js"></script>
 </body>

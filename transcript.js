@@ -5,7 +5,7 @@ const TITLE = /^(Mr|Mrs|Ms|Dr|Prof|St)\.$/i;
 const LONG_PAUSE = 1.2; // seconds of silence that end a sentence even without punctuation
 const MAX_WORDS = 45; // keeps cut points close together when punctuation is missing
 
-export function toSentences(words) {
+export function toSentences(words, maxWords = MAX_WORDS) {
   const groups = [];
   let current = [];
   const close = () => {
@@ -17,7 +17,7 @@ export function toSentences(words) {
     if (last && (word.start - last.end >= LONG_PAUSE || word.language !== last.language)) close();
     current.push(word);
     const ended = SENTENCE_END.test(word.text) && !TITLE.test(word.text);
-    if (ended || current.length >= MAX_WORDS) close();
+    if (ended || current.length >= maxWords) close();
   }
   close();
   return groups.map((group, i) => ({
