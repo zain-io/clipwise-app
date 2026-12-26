@@ -31,8 +31,10 @@ export function makeQuran(displayFile, cleanFile, metadataFile) {
   const display = readVerses(displayFile);
   const words = [];
   const verseOf = [];
+  const shown = []; // the same words as written in the text to show
   const positions = new Map();
   for (const { surah, verse, text } of readVerses(cleanFile).values()) {
+    shown.push(...display.get(`${surah}:${verse}`).text.split(" ").filter((word) => arabicWords(word).length));
     for (const word of arabicWords(text)) {
       if (!positions.has(word)) positions.set(word, []);
       positions.get(word).push(words.length);
@@ -48,7 +50,7 @@ export function makeQuran(displayFile, cleanFile, metadataFile) {
     const last = verseOf[end - 1][1];
     const startsVerse = start === 0 || !sameVerse(start - 1, start);
     const endsVerse = end === words.length || !sameVerse(end, end - 1);
-    return { surah, first, last, whole: startsVerse && endsVerse };
+    return { surah, first, last, start, end, whole: startsVerse && endsVerse };
   }
 
   function exact(wanted) {
@@ -96,6 +98,7 @@ export function makeQuran(displayFile, cleanFile, metadataFile) {
     return {
       verified,
       note,
+      verse: describe(match),
       place: `${surahs[match.surah - 1].name} ${describe(match)}`,
       verseText: text,
     };
@@ -174,7 +177,8 @@ export function makeQuran(displayFile, cleanFile, metadataFile) {
     const problem = sourceProblem(matches[0], stated);
     if (problem) return finding(matches[0], false, problem);
     const note = matches[0].whole ? "The words match." : "The words match part of the passage.";
-    return finding(matches[0], true, note);
+    const { start, end } = matches[0];
+    return { ...finding(matches[0], true, note), verseWords: shown.slice(start, end) };
   }
 
   return { check, parseSource };

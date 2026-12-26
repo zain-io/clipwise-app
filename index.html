@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src blob:; connect-src 'self' blob: https://huggingface.co https://*.hf.co https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src blob:; connect-src 'self' blob: https://huggingface.co https://*.hf.co https://api.anthropic.com https://generativelanguage.googleapis.com; frame-src https://www.youtube-nocookie.com https://quran.com; base-uri 'none'; form-action 'none'">
 <title>Clipwise</title>
 <meta name="description" content="Finds short clips in long Islamic lectures and checks the Quran quotes in them.">
 <meta name="robots" content="noindex">
@@ -30,6 +30,9 @@
       <span id="file-note">Video or audio from this device. It is not uploaded anywhere.</span>
       <input type="file" id="file" accept="video/*,audio/*,.mkv,.m4a">
     </label>
+    <label for="link" id="link-label">Or paste a YouTube link
+      <input type="url" id="link" inputmode="url" autocomplete="off" placeholder="https://www.youtube.com/watch?v=…">
+    </label>
     <div class="row">
       <label for="languages">Spoken in
         <select id="languages">
@@ -39,7 +42,7 @@
           <option value="en">English only</option>
         </select>
       </label>
-      <label for="quality">Listening
+      <label for="quality" id="quality-label">Listening
         <select id="quality">
           <option value="fast">Standard</option>
           <option value="best" disabled>More accurate, bigger download</option>
@@ -48,11 +51,17 @@
       <button id="start" type="submit" disabled>Find clips</button>
     </div>
     <p id="quality-note" class="quiet"></p>
+    <div class="row key" id="gemini-row" hidden>
+      <label for="gemini">Gemini API key
+        <input type="password" id="gemini" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="quiet">Google's Gemini listens to the link, so the video must be public. Get a free key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a>. It goes only to Google.</p>
+    </div>
     <div class="row key">
       <label for="key">Claude API key
         <input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
       </label>
-      <label for="remember" class="tick"><input type="checkbox" id="remember"> Remember it in this browser</label>
+      <label for="remember" class="tick"><input type="checkbox" id="remember"> Remember keys in this browser</label>
     </div>
     <p class="quiet">Get one from the <a href="https://platform.claude.com/">Claude Console</a>. It goes only to Claude, and each lecture is charged to your account there.</p>
   </form>
@@ -77,13 +86,19 @@
         <button id="transcript" type="button" class="plain">Save transcript</button>
       </div>
     </div>
+    <p id="warning" class="notice" hidden></p>
+    <div id="need-file" class="notice" hidden>
+      <p>YouTube does not let this page save its video. To save these clips, choose the same video as a file.</p>
+      <label for="late-file" class="button">Choose the video file<input type="file" id="late-file" accept="video/*,audio/*,.mkv,.m4a"></label>
+      <p id="late-note" class="quiet" role="status"></p>
+    </div>
     <div id="clips"></div>
     <details id="rejected" hidden><summary></summary><ul></ul></details>
   </section>
 </main>
 
 <footer><div class="wrap">
-  <p>The recording stays on this device. Only the transcript goes to Claude, using your own key. Quran text from the <a href="https://tanzil.net">Tanzil Project</a>. Clips and references are suggestions, so check them before you post.</p>
+  <p>A file you choose stays on this device. The transcript goes to Claude, and a YouTube link goes to Google, using your own keys. Quran text from the <a href="https://tanzil.net">Tanzil Project</a>. English meanings are The Clear Quran by Dr. Mustafa Khattab, shown by <a href="https://quran.com">Quran.com</a>. Clips and references are suggestions, so check them before you post.</p>
 </div></footer>
 <script type="module" src="app.js"></script>
 </body>

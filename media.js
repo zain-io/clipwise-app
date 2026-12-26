@@ -47,8 +47,26 @@ export async function readSound(file, onProgress) {
   return { sound: samplesOf(output.target.buffer), hasPicture };
 }
 
-/** Cuts one clip into a file, as MP4 when this browser can write it and WebM otherwise. */
-export async function cut(file, { start, end }, onProgress) {
+export async function lengthOf(file) {
+  return open(file)
+    .computeDuration()
+    .catch(() => null);
+}
+
+/**
+ * Cuts one clip into a file, as MP4 when this browser can write it and WebM otherwise.
+ * `size(width, height)` gives the finished size, and `draw(context, source, time)` draws each picture.
+ */
+export async function cut(file, { start, end }, { size, draw }, onProgress) {
+  const from = Math.max(0, start - LEAD);
+  const picture = await open(file).getPrimaryVideoTrack();
+  const frame = picture && size(picture.displayWidth, picture.displayHeight);
+  const context = frame && new OffscreenCanvas(frame.width, frame.height).getContext("2d", { alpha: false });
+  const process = (sample) => {
+    const paint = (onto, ...numbers) => sample.draw(onto, ...numbers);
+    draw(context, { paint, width: sample.displayWidth, height: sample.displayHeight }, from + sample.timestamp);
+    return context.canvas;
+  };
   const formats = [
     { extension: "mp4", format: new Mp4OutputFormat({ fastStart: "in-memory" }), video: "avc", audio: "aac" },
     { extension: "webm", format: new WebMOutputFormat(), video: "vp9", audio: "opus" },
@@ -60,8 +78,15 @@ export async function cut(file, { start, end }, onProgress) {
       input: open(file),
       output,
       tracks: "primary",
-      trim: { start: Math.max(0, start - LEAD), end: end + TAIL },
-      video: { codec: video, forceTranscode: true },
+      trim: { start: from, end: end + TAIL },
+      video: frame && {
+        codec: video,
+        forceTranscode: true,
+        allowTransformationMetadata: false, // turn phone videos upright before drawing on them
+        process,
+        processedWidth: frame.width,
+        processedHeight: frame.height,
+      },
       audio: { codec: audio, forceTranscode: true },
     });
     const lost = conversion.discardedTracks.some(({ track }) => track.isVideoTrack() || track.isAudioTrack());

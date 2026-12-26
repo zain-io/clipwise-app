@@ -26,10 +26,20 @@ For each clip give:
 - closing_words: the last 4 to 8 words of the last sentence, copied exactly
 - a title and a one-sentence description that claim only what the speaker says in the clip
 - reason: why it works as a clip, in one sentence
+- theme: the clip's main theme in one to three plain words, such as Patience or Raising children. \
+Use the same words for clips that share a theme
+- hook: at most 9 words to show on screen at the start. Make a scrolling viewer curious with the \
+speaker's own question, claim or image. Never promise more than the clip delivers, and never put \
+words in the mouth of Allah or the Prophet
+- post: the text to post with the clip, two or three short sentences ending with a question or an \
+invitation to reflect. Claim only what the speaker says, and do not quote or number a verse or hadith
+- hashtags: 4 to 6 hashtags that people interested in this theme would search for
 - references: every Quran verse, hadith or dua recited, translated or cited inside the clip. \
 Copy the speaker's own words into spoken_words. Fill stated_source only when the speaker names \
 the source aloud; otherwise use null. Do not supply a source from your own knowledge, and do not \
-correct the speaker. References are checked separately.`;
+correct the speaker. References are checked separately.
+
+List the clips strongest first: the ones most likely to stop a viewer and be shared for a good reason.`;
 
 const object = (properties) => ({
   type: "object",
@@ -50,6 +60,10 @@ export const ANSWER_SCHEMA = object({
       title: text,
       description: text,
       reason: text,
+      theme: text,
+      hook: text,
+      post: text,
+      hashtags: { type: "array", items: text },
       references: {
         type: "array",
         items: object({
@@ -83,11 +97,15 @@ export function checkAnswer(sentences, answer, quran) {
       title: suggestion.title,
       description: suggestion.description,
       reason: suggestion.reason,
+      theme: suggestion.theme,
+      hook: suggestion.hook,
+      post: suggestion.post,
+      hashtags: suggestion.hashtags.map(toHashtag).filter(Boolean),
+      sentences: [first, last],
       transcript: textBetween(sentences, first, last),
       references: suggestion.references.map((reference) => checkReference(reference, quran)),
     });
   }
-  clips.sort((a, b) => a.start - b.start);
   return { clips, rejected };
 }
 
@@ -98,6 +116,9 @@ function isSuggestion(clip) {
     Number.isInteger(clip.first_sentence) &&
     Number.isInteger(clip.last_sentence) &&
     texts(clip.opening_words, clip.closing_words, clip.title, clip.description, clip.reason) &&
+    texts(clip.theme, clip.hook, clip.post) &&
+    Array.isArray(clip.hashtags) &&
+    texts(...clip.hashtags) &&
     Array.isArray(clip.references) &&
     clip.references.every(
       (r) =>
@@ -107,6 +128,17 @@ function isSuggestion(clip) {
         (r.stated_source == null || texts(r.stated_source)),
     )
   );
+}
+
+function toHashtag(text) {
+  const word = text.replace(/[^\p{L}\p{M}\p{N}_]/gu, "");
+  return word && `#${word}`;
+}
+
+/** What to paste beside the clip. Only a verified verse is named. */
+export function postText(clip) {
+  const verses = clip.references.filter((r) => r.verified).map((r) => `Quran ${r.verse}`);
+  return [clip.post, [...new Set(verses)].join(", "), clip.hashtags.join(" ")].filter(Boolean).join("\n\n");
 }
 
 function checkReference({ kind, spoken_words: spoken, stated_source: stated }, quran) {
