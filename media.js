@@ -11,7 +11,7 @@ import {
   WavOutputFormat,
   WebMOutputFormat,
 } from "./vendor/mediabunny.js";
-import { RATE } from "./speech.js";
+import { RATE } from "./speech.js?v=777e93d37e";
 
 const LEAD = 0.15; // seconds kept before the first word
 const TAIL = 0.35; // seconds kept after the last word

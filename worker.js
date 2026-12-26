@@ -8,7 +8,7 @@ import {
   env,
   pipeline,
 } from "./vendor/transformers.js";
-import { FRAME, RATE, isStuck, toWords } from "./speech.js";
+import { FRAME, RATE, isStuck, toWords } from "./speech.js?v=777e93d37e";
 
 const CONTEXT = 64; // samples of the previous frame that the speech detector also needs
 const MODELS = {

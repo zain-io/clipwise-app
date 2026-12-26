@@ -4,8 +4,8 @@
 // talk as English, which would leave nothing to check against the Quran. So the language of each
 // stretch of speech is decided first, choosing only from the languages expected in the lecture.
 
-import { loadModels } from "./models.js";
-import { RATE, findSpeech, joinRuns, settleLanguages } from "./speech.js";
+import { loadModels } from "./models.js?v=777e93d37e";
+import { RATE, findSpeech, joinRuns, settleLanguages } from "./speech.js?v=777e93d37e";
 
 const MODELS = { fast: ["tiny", "vad", "small"], best: ["tiny", "vad", "turbo"] };
 
@@ -91,7 +91,7 @@ function makePool(count, files, signal) {
   let ended = null;
 
   function start() {
-    const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+    const worker = new Worker(new URL("./worker.js?v=777e93d37e", import.meta.url), { type: "module" });
     worker.onmessage = ({ data }) => {
       if (data.progress !== undefined) return pool.onProgress?.(data.progress);
       const { resolve, reject } = worker.task;

@@ -1,12 +1,12 @@
-import { askClaude } from "./claude.js";
-import { drawFrame, frameSize, loadFonts, makeCaptions } from "./captions.js";
-import { checkAnswer, postText } from "./finder.js";
-import { canUseBest, listen } from "./listen.js";
-import { cut, lengthOf, readSound } from "./media.js";
-import { makeQuran } from "./quran.js";
-import { recall, remember } from "./store.js";
-import { clock, forPrompt, toSentences } from "./transcript.js";
-import { embedUrl, hearVideo, readPasted, videoId, videoLength } from "./youtube.js";
+import { askClaude } from "./claude.js?v=777e93d37e";
+import { drawFrame, frameSize, loadFonts, makeCaptions } from "./captions.js?v=777e93d37e";
+import { checkAnswer, postText } from "./finder.js?v=777e93d37e";
+import { canUseBest, listen } from "./listen.js?v=777e93d37e";
+import { cut, lengthOf, readSound } from "./media.js?v=777e93d37e";
+import { makeQuran } from "./quran.js?v=777e93d37e";
+import { recall, remember } from "./store.js?v=777e93d37e";
+import { clock, forPrompt, toSentences } from "./transcript.js?v=777e93d37e";
+import { embedUrl, hearVideo, readPasted, videoId, videoLength } from "./youtube.js?v=777e93d37e";
 
 const MIN_WORDS = 50;
 const RESULT = 2; // goes up when results gain something that saved ones lack
@@ -38,7 +38,6 @@ function choose(chosen) {
   describeSource();
   $("file-name").textContent = file.name;
   $("file-note").textContent = `${(file.size / 1e6).toFixed(file.size < 1e7 ? 1 : 0)} MB. Choose again to change it.`;
-  $("start").disabled = false;
 }
 
 $("link").addEventListener("input", () => {
@@ -54,8 +53,9 @@ function describeSource() {
   const link = Boolean($("link").value.trim());
   $("link-row").hidden = !link;
   $("quality-label").hidden = $("quality-note").hidden = link;
-  $("start").disabled = !link && !file;
 }
+describeSource();
+addEventListener("pageshow", describeSource); // browsers can put back a link without an input event
 
 $("file").addEventListener("change", (event) => choose(event.target.files[0]));
 for (const type of ["dragover", "dragleave", "drop"]) {
@@ -113,7 +113,7 @@ async function work({ chooseAgain = false } = {}) {
   const link = $("link").value.trim();
   const video = link ? videoId(link) : null;
   if (link && !video) return fail("That does not look like a link to one YouTube video. Check it and try again.");
-  if (!video && !file) return;
+  if (!video && !file) return fail("Choose a lecture file or paste a YouTube link first.");
   const pasted = video ? $("pasted").value.trim() : "";
   if (video && !pasted && !$("gemini").value.trim()) {
     $("pasted").focus();
@@ -271,7 +271,7 @@ function show(section) {
 
 function lock(on) {
   for (const id of ["file", "link", "languages", "quality", "key", "gemini", "pasted"]) $(id).disabled = on;
-  $("start").disabled = on || !(file || $("link").value.trim());
+  $("start").disabled = on;
 }
 
 // Results

@@ -1,6 +1,6 @@
 // Asks Claude for clips, then keeps only those the transcript supports.
 
-import { containsQuote, textBetween } from "./transcript.js";
+import { containsQuote, textBetween } from "./transcript.js?v=777e93d37e";
 
 const MIN_SECONDS = 15;
 const MAX_SECONDS = 90;

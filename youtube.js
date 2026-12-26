@@ -1,7 +1,7 @@
 // Hears a public YouTube video through Google's Gemini API, which accepts YouTube links itself.
 // Nothing is downloaded: the browser sends the link and the person's own key, and gets text back.
 
-import { clock } from "./transcript.js";
+import { clock } from "./transcript.js?v=777e93d37e";
 
 const URL_BASE = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const MODEL = "gemini-3.8-flash";

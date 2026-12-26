@@ -1,8 +1,8 @@
 // Sends the transcript to Claude with the person's own API key, straight from this browser.
 
 import Anthropic from "./vendor/anthropic.js";
-import { ANSWER_SCHEMA, INSTRUCTIONS } from "./finder.js";
-import { forPrompt } from "./transcript.js";
+import { ANSWER_SCHEMA, INSTRUCTIONS } from "./finder.js?v=777e93d37e";
+import { forPrompt } from "./transcript.js?v=777e93d37e";
 
 const MODEL = "claude-opus-5-6";
 

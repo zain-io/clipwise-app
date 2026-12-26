@@ -1,7 +1,7 @@
 // The words shown on a clip: splitting speech into short captions, and drawing them on the picture.
 // The preview and the saved file use the same drawing, so what is seen is what is posted.
 
-import { arabicWords } from "./quran.js";
+import { arabicWords } from "./quran.js?v=777e93d37e";
 
 const MAX_LETTERS = 36;
 const MAX_WORDS = 7;

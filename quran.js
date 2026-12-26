@@ -3,7 +3,7 @@
 // Only an exact run of words found in one place in the Quran is verified. Anything close is shown
 // with the verse it resembles, because one different word can be a transcription slip or a misquote.
 
-import { comparable } from "./transcript.js";
+import { comparable } from "./transcript.js?v=777e93d37e";
 
 const MIN_WORDS = 4; // shorter runs are common phrases, not evidence of a verse
 const CLOSE = 0.6; // similarity needed to show a verse as a possible match
