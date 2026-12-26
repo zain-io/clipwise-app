@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src blob:; connect-src 'self' blob: https://huggingface.co https://*.hf.co https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<title>Clipwise</title>
+<meta name="description" content="Finds short clips in long Islamic lectures and checks the Quran quotes in them.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Readex+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <svg class="tiles" aria-hidden="true"><defs>
+    <pattern id="stars" width="96" height="96" patternUnits="userSpaceOnUse">
+      <path d="M48 14 58 38 82 48 58 58 48 82 38 58 14 48 38 38Z M24 24H72V72H24Z M48 14 82 48 48 82 14 48Z M0 48H14 M82 48H96 M48 0V14 M48 82V96"/>
+    </pattern></defs><rect width="100%" height="100%" fill="url(#stars)"/></svg>
+  <div class="wrap">
+    <h1>Clipwise</h1>
+    <p>Finds the moments worth sharing in a long lecture, and checks the Quran quotes in them.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <form id="setup">
+    <label id="drop" for="file">
+      <strong id="file-name">Choose a lecture</strong>
+      <span id="file-note">Video or audio from this device. It is not uploaded anywhere.</span>
+      <input type="file" id="file" accept="video/*,audio/*,.mkv,.m4a">
+    </label>
+    <div class="row">
+      <label for="languages">Spoken in
+        <select id="languages">
+          <option value="en,ar">English and Arabic</option>
+          <option value="ar">Arabic only</option>
+          <option value="ur,ar">Urdu and Arabic</option>
+          <option value="en">English only</option>
+        </select>
+      </label>
+      <label for="quality">Listening
+        <select id="quality">
+          <option value="fast">Standard</option>
+          <option value="best" disabled>More accurate, bigger download</option>
+        </select>
+      </label>
+      <button id="start" type="submit" disabled>Find clips</button>
+    </div>
+    <p id="quality-note" class="quiet"></p>
+    <div class="row key">
+      <label for="key">Claude API key
+        <input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+      </label>
+      <label for="remember" class="tick"><input type="checkbox" id="remember"> Remember it in this browser</label>
+    </div>
+    <p class="quiet">Get one from the <a href="https://platform.claude.com/">Claude Console</a>. It goes only to Claude, and each lecture is charged to your account there.</p>
+  </form>
+
+  <section id="working" hidden>
+    <div class="row between"><h2 id="stage" aria-live="polite"></h2><button id="stop" type="button" class="plain">Stop</button></div>
+    <div id="bar" role="progressbar" aria-labelledby="stage" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <p id="stage-note" class="quiet"></p>
+    <p id="heard" dir="auto"></p>
+  </section>
+
+  <section id="problem" role="alert" hidden>
+    <p id="problem-text"></p>
+    <button id="retry" type="button">Try again</button>
+  </section>
+
+  <section id="results" hidden>
+    <div class="row between">
+      <h2 id="results-title"></h2>
+      <div class="row">
+        <button id="again" type="button" class="plain">Choose clips again</button>
+        <button id="transcript" type="button" class="plain">Save transcript</button>
+      </div>
+    </div>
+    <div id="clips"></div>
+    <details id="rejected" hidden><summary></summary><ul></ul></details>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p>The recording stays on this device. Only the transcript goes to Claude, using your own key. Quran text from the <a href="https://tanzil.net">Tanzil Project</a>. Clips and references are suggestions, so check them before you post.</p>
+</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
